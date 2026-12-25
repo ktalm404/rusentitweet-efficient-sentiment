@@ -1,0 +1,73 @@
+{
+  "dataset": {
+    "train_rows": 10713,
+    "test_rows": 2679,
+    "labels": [
+      "negative",
+      "neutral",
+      "positive",
+      "speech",
+      "skip"
+    ]
+  },
+  "protocol": {
+    "validation_share": 0.2,
+    "seed": 42,
+    "test_tuned": false
+  },
+  "results": {
+    "word_tfidf": {
+      "validation": {
+        "accuracy": 0.5194,
+        "macro_f1": 0.5298,
+        "weighted_f1": 0.5224
+      },
+      "test": {
+        "accuracy": 0.5222,
+        "macro_f1": 0.5373,
+        "weighted_f1": 0.5255
+      }
+    },
+    "char_tfidf": {
+      "validation": {
+        "accuracy": 0.5763,
+        "macro_f1": 0.5864,
+        "weighted_f1": 0.5755
+      },
+      "test": {
+        "accuracy": 0.5808,
+        "macro_f1": 0.5923,
+        "weighted_f1": 0.581
+      }
+    },
+    "hybrid_tfidf": {
+      "validation": {
+        "accuracy": 0.5744,
+        "macro_f1": 0.5855,
+        "weighted_f1": 0.575
+      },
+      "test": {
+        "accuracy": 0.5808,
+        "macro_f1": 0.5877,
+        "weighted_f1": 0.5808
+      }
+    },
+    "hybrid_tfidf_macro_f1_calibrated": {
+      "validation": {
+        "macro_f1": 0.593
+      },
+      "test": {
+        "accuracy": 0.5972,
+        "macro_f1": 0.5944,
+        "weighted_f1": 0.592
+      },
+      "bias": {
+        "negative": 0.0,
+        "neutral": 0.0,
+        "positive": 0.0,
+        "skip": -0.6,
+        "speech": -0.15
+      }
+    }
+  }
+}

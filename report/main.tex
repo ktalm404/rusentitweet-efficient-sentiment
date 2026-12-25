@@ -1,0 +1,151 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=23mm,right=23mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{fontspec,booktabs,tabularx,array,amsmath,graphicx,caption,enumitem}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\usepackage[table]{xcolor}
+\definecolor{ink}{HTML}{204759}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink]{hyperref}
+\usepackage{fancyhdr}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily RuSentiTweet}\fancyhead[R]{\small\sffamily NLP course project}\fancyfoot[C]{\small\thepage}
+\setlength{\headheight}{14pt}\setlength{\parindent}{0pt}\setlength{\parskip}{5pt}
+\setlength{\tabcolsep}{7pt}\renewcommand{\arraystretch}{1.15}
+\captionsetup{font=small,labelfont=bf}
+\newcommand{\sourcecode}{\href{https://github.com/ktalm404/rusentitweet-efficient-sentiment}{GitHub repository, code and predictions}}
+\begin{document}
+\begin{center}
+{\LARGE\bfseries Five-class sentiment classification of Russian tweets}\\[4pt]
+{\large Lexical features, frozen encoders and partial fine-tuning}\\[9pt]
+Kamshat Talgatkyzy \\ International IT University, Almaty \enspace | \enspace December 2026
+\end{center}
+
+\begin{abstract}\noindent
+RuSentiTweet distinguishes evaluative language, neutral statements, social formulas and messages that are difficult to interpret. We compare sparse classifiers with three contextual methods on a shared fitting partition of 8,570 tweets. A frozen Russian sentiment encoder isolates the value of transferred features. Updating its final attention block tests whether those features can be adapted to the target labels. We also train a compact transformer and measure a fixed voting rule. The validation-selected voting ensemble obtains \textbf{0.6552 macro-F1} on 2,679 official test tweets, compared with 0.5944 for the rerun lexical baseline and 0.6594 for the authors' released RuBERT checkpoint in our evaluation. \sourcecode.
+\end{abstract}
+
+\section{Introduction}
+A sentiment monitor that counts every greeting as praise can overstate positive feedback. In this task a greeting receives the label \emph{speech}, while an explicit expression of approval receives \emph{positive}. Short posts often contain just enough information to suggest either reading. The research question is how much contextual representations improve this five-way decision over local word and character patterns, given identical target training examples.
+\smallskip
+
+\textbf{Team.} Individual project by Kamshat Talgatkyzy. The project covers data preparation, model comparison and error analysis. The corpus and pretrained checkpoints are credited separately below.
+
+\section{Related work}
+RuSentiment introduced a five-way scheme for Russian social-media posts and reported an in-domain neural baseline around 0.728 F1 \cite{rogers}. RuSentiTweet applies the scheme to tweets. Its benchmark gives 0.5216 macro-F1 for multinomial Naive Bayes and 0.6594 for RuBERT \cite{smetanin}. RuBERT adapts BERT pretraining to Russian \cite{bert,rubert}. A later experiment on the same tweets reached 0.7229 with RuRoBERTa-Large \cite{voice}. These two RuSentiTweet papers supply directly relevant published scores.
+
+Golubev and Loukachevitch investigated intermediate sentiment training across Russian corpora \cite{transfer}. That work motivates our transfer from a model trained on RuSentiment. XLM-T studied multilingual tweet pretraining \cite{xlmt}. SuperTweetEval compared model families across heterogeneous social-media tasks \cite{super}. Both highlight why a result needs an explicit task and evaluation split. The ruMTEB study benchmarked frozen Russian text representations on classification and other tasks \cite{mteb}, motivating our frozen-encoder control. COSMUS compared multilingual BERT, UkrRoberta and prompted LLMs for code-switched social-media sentiment \cite{cosmus}. On COSMUS, LLM-based substitution augmentation improved accuracy by up to 2.2 points, while back-translation reduced it. COSMUS includes a mixed-polarity label, so that accuracy cannot rank our five-class systems.
+
+\newpage
+\section{Dataset}
+Each example pairs one Russian tweet with one of five labels. Only message text enters a classifier. The original researchers sampled Twitter Stream Grab and used three independent annotations per tweet. A majority determined the label. They excluded 1,608 of 15,000 candidates on which all three annotators disagreed. Nominal Krippendorff's $\alpha$ was 0.5048 \cite{smetanin}. Some remaining labels can therefore admit a reasonable alternative reading.
+
+\begin{center}
+\captionof{table}{Gold labels in the unchanged official test set and our partitions of official train.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+Label & Fit & Validation & Test & Total\\\midrule
+Negative & 2,110 & 528 & 660 & 3,298\\
+Neutral  & 3,418 & 855 & 1,068 & 5,341\\
+Positive & 1,545 & 386 & 483 & 2,414\\
+Speech   & 318 & 79 & 99 & 496\\
+Skip     & 1,179 & 295 & 369 & 1,843\\\midrule
+Total & 8,570 & 2,143 & 2,679 & 13,392\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\captionof{table}{Length before normalization. A token is a whitespace-separated item. Character counts include whitespace and punctuation. P95 is the 95th percentile.}
+\begin{tabular}{@{}lrrrrrr@{}}\toprule
+& \multicolumn{3}{c}{Tokens} & \multicolumn{3}{c}{Characters}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-7}
+Split & Mean & Median & P95 & Mean & Median & P95\\\midrule
+Fit & 8.49 & 7 & 19 & 59.53 & 52 & 124\\
+Validation & 8.43 & 7 & 19 & 58.89 & 52 & 124\\
+Test & 8.43 & 7 & 19 & 59.22 & 53 & 122\\\bottomrule
+\end{tabular}
+\end{center}
+
+\begin{center}
+\captionof{table}{Short examples from the fitting partition, with original spelling and gold labels.}
+\begin{tabularx}{\linewidth}{@{}lXl@{}}\toprule
+Label & Original message & Reading\\\midrule
+Negative & Удаляю твитор если продолжу психовать & Frustration\\
+Neutral & вспомнила что завтра курьер & Everyday observation\\
+Positive & Люблю их обоих & Explicit affection\\
+Speech & всем привет & Greeting\\
+Skip & ВАРАЭ ВАРАЭЭ & Unclear in isolation\\\bottomrule
+\end{tabularx}
+\end{center}
+
+The median tweet has seven tokens in each partition. Holding out 99 speech examples means that a single additional correct speech prediction changes speech recall by roughly one percentage point. Macro-F1 therefore needs per-class results alongside it. The download script verifies SHA-256 for both files at a fixed \href{https://github.com/sismetanin/rusentitweet/tree/bb714550c20f29cdab8ed6378bae15f4790f1b6d}{dataset revision}. IDs do not overlap between official train and test. No exact text is shared by the fitting and test partitions.
+
+\newpage
+\section{Model description}
+\textbf{Lexical baselines.} The original pipeline replaces URLs and user handles, retains punctuation, and uses scikit-learn's default lowercase TF--IDF. Its word features are unigrams and bigrams. Its character features span three to five characters. We fit class-balanced logistic regression on each representation and their concatenation ($C=3$). A fourth run adds a bias to each class log-probability, using coordinate search on validation macro-F1. The archived submission reported 0.5857. Its downloader's hashes did not match the official files retrieved for this revision. Pinning the upstream commit, checksums and dependencies gives a traceable rerun. The SAGA solver reached its 700-iteration cap on some fits. The baseline retains the submitted settings.
+
+\textbf{Compact fine-tuning.} We initialize a five-class classifier from \href{https://huggingface.co/cointegrated/rubert-tiny2}{RuBERT-tiny2}. Word, position and segment embeddings stay fixed, while transformer blocks, the pooler and the classifier are updated. The nonlinear representation can adapt to tweet labels while avoiding optimizer state for the embedding table. This updates 2.40 million of the model’s 29.20 million parameters.
+
+\textbf{Frozen transfer.} The \href{https://huggingface.co/blanchefort/rubert-base-cased-sentiment-rusentiment}{Russian conversational sentiment checkpoint} was previously trained for three-way polarity on the separate RuSentiment corpus. We discard its original classifier. For each tweet we concatenate the final [CLS] vector and the mean of non-padding token vectors, normalize to unit length, and fit a class-balanced RBF support-vector classifier. Validation selects $C$ from 1, 4 and 16. This gives a reference for what the source representation already encodes.
+
+\textbf{Last-block adaptation.} From the same checkpoint, we freeze the embeddings and first eleven blocks. Their token states are computed once and cached. We update the twelfth block and train a new five-class linear head on the concatenated [CLS] and token mean, with dropout 0.15, updating 7.10 million parameters. Comparisons with frozen transfer measure the combined effect of updating the block and changing the classifier. A fixed ensemble takes the majority among compact, frozen and adapted predictions. The adapted model breaks three-way ties. This ensemble uses three project-trained decision rules and has a higher inference cost than the compact model alone.
+
+\section{Experiments}
+The official 10,713 training tweets are stratified 80/20 with seed 42. All project-trained systems use the same 8,570 fitting tweets and 2,143 validation tweets. Neural models read original text with their own tokenizer and a 96-subword limit. Both gradient-based runs use cross-entropy, AdamW, batches of 48, five epochs, gradient clipping at 1 and weight decay 0.01. The compact model uses a learning rate of $10^{-4}$. The adapted block uses $3\times10^{-5}$ and its head $4\times10^{-4}$. We retain the epoch of highest validation macro-F1. Frozen base features use bfloat16, cached prefix states use float16, and the adapted block uses bfloat16 autocast with float32 parameters.
+
+Macro-F1 averages the five per-class F1 scores equally. Accuracy counts exact label matches. Weighted F1 weights each class by its test support. The project model is chosen by validation macro-F1. We also run the author's \href{https://huggingface.co/sismetanin/rubert-rusentitweet}{target-trained checkpoint} at its original limit of 128 subwords on official test only. It has a different fitting history and cannot participate in our validation selection.
+
+\newpage
+\section{Results}
+\begin{center}
+\captionof{table}{Measured performance. Bold marks the project system selected on validation. The released checkpoint is evaluated using the authors' weights.}
+\begin{tabular}{@{}lrrrr@{}}\toprule
+ & Validation & \multicolumn{3}{c}{Official test}\\
+\cmidrule(lr){3-5} System & Macro-F1 & Macro-F1 & Accuracy & Weighted F1\\\midrule
+Word TF--IDF & 0.5298 & 0.5373 & 0.5222 & 0.5255 \\
+Character TF--IDF & 0.5864 & 0.5923 & 0.5808 & 0.5810 \\
+Word + character TF--IDF & 0.5855 & 0.5877 & 0.5808 & 0.5808 \\
+Calibrated word + character & 0.5930 & 0.5944 & 0.5972 & 0.5920 \\
+RuBERT-tiny2 & 0.6188 & 0.6173 & 0.6278 & 0.6249 \\
+Frozen RuBERT + SVM & 0.6431 & 0.6257 & 0.6491 & 0.6500 \\
+Last-block RuBERT & 0.6650 & 0.6478 & 0.6700 & 0.6668 \\
+\textbf{Three-model vote} & 0.6796 & \textbf{0.6552} & 0.6767 & 0.6740 \\
+\midrule
+Released RuBERT checkpoint & — & 0.6594 & 0.6689 & 0.6675 \\
+\bottomrule\end{tabular}
+\end{center}
+The validation-selected system, Three-model vote, improves on the rerun calibrated lexical baseline by 6.08 macro-F1 points. The paired 95\% bootstrap interval for the gain is [+3.63, +8.56] points. Its test score is 0.42 points below the released checkpoint. The paired interval for this difference is [-2.49, +1.64] points. Each of 2,000 draws resamples the same 2,679 tweet indices for both systems. These intervals describe test-sample uncertainty for the fitted models. They do not capture variation across training seeds.
+
+\textbf{Comparison with the literature.} On this same official test, published macro-F1 is 0.5216 for MNB, 0.6594 for RuBERT \cite{smetanin} and 0.7229 for RuRoBERTa-Large \cite{voice}. Our direct checkpoint inference matches the RuBERT table to four decimals. Its model card also lists a distinct three-run average of 0.6549. The table value and that average should be cited separately.
+\begin{center}
+\captionof{table}{Test support and selected-system precision, recall and F1. Lexical F1 uses the calibrated rerun.}
+\begin{tabular}{@{}lrrrrr@{}}\toprule
+Class & Support & Lexical F1 & Precision & Recall & F1\\\midrule
+Negative & 660 & 0.5799 & 0.6757 & 0.7197 & 0.6970 \\
+Neutral & 1068 & 0.6595 & 0.7066 & 0.7285 & 0.7174 \\
+Positive & 483 & 0.5301 & 0.6496 & 0.6563 & 0.6529 \\
+Speech & 99 & 0.7444 & 0.6509 & 0.6970 & 0.6732 \\
+Skip & 369 & 0.4583 & 0.6192 & 0.4715 & 0.5354 \\
+\bottomrule\end{tabular}\end{center}
+The highest F1 is for neutral (0.717) and the lowest for skip (0.535). The largest off-diagonal cell contains 139 gold neutral tweets assigned to negative, out of 1068 gold neutral tweets.
+
+\newpage
+\subsection*{Examples of test decisions}
+For «Прохладная ночь» (“a cool night”), the gold label is neutral. The lexical model predicted positive. The ensemble correctly retained the reading of a plain description. The opposite pattern appears in «Хочу купить альбом......» (“I want to buy the album”). The gold label and the lexical prediction are positive, while the ensemble predicts neutral. A statement of desire can be read as purchase intent or as approval. Both examples are from the official test and were inspected after model selection.
+
+
+Adapting the final block raises test macro-F1 from 0.6257 for the frozen transfer classifier to 0.6478. Voting adds a further 0.74 points. The ensemble scores higher than the released checkpoint on accuracy and weighted F1, while its macro-F1 is 0.42 points lower. The interval for the latter difference includes zero.
+
+\section{Conclusion}
+With the target training split held fixed, Three-model vote reached 0.6552 macro-F1, compared with 0.5944 for calibrated TF--IDF. The stronger published RuRoBERTa-Large result remains 6.77 points higher. A single training seed and one historical Twitter collection limit generalization. Repeated runs and a separate time-based test would distinguish optimization variability from changes in language and subject matter.
+
+\begin{thebibliography}{10}\small\setlength{\itemsep}{1pt}
+\bibitem{rogers} Rogers, A. et al. (2018). \href{https://aclanthology.org/C18-1064/}{RuSentiment: An Enriched Sentiment Analysis Dataset for Social Media in Russian}. COLING.
+\bibitem{bert} Devlin, J. et al. (2019). \href{https://aclanthology.org/N19-1423/}{BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding}. NAACL.
+\bibitem{rubert} Kuratov, Y. and Arkhipov, M. (2019). \href{https://arxiv.org/abs/1905.07213}{Adaptation of Deep Bidirectional Multilingual Transformers for Russian Language}. AIST.
+\bibitem{transfer} Golubev, A. and Loukachevitch, N. (2021). \href{https://arxiv.org/abs/2107.02499}{Transfer Learning for Improving Results on Russian Sentiment Datasets}.
+\bibitem{smetanin} Smetanin, S. (2022). \href{https://doi.org/10.7717/peerj-cs.1039}{RuSentiTweet: A Sentiment Analysis Dataset of General Domain Tweets in Russian}. PeerJ Computer Science 8, e1039.
+\bibitem{voice} Smetanin, S. and Komarov, M. (2022). \href{https://doi.org/10.7717/peerj-cs.1181}{The Voice of Twitter: Observable Subjective Well-Being Inferred from Tweets in Russian}. PeerJ Computer Science 8, e1181.
+\bibitem{xlmt} Barbieri, F., Espinosa Anke, L. and Camacho-Collados, J. (2022). \href{https://aclanthology.org/2022.lrec-1.27/}{XLM-T: Multilingual Language Models in Twitter for Sentiment Analysis and Beyond}. LREC.
+\bibitem{super} Antypas, D. et al. (2023). \href{https://aclanthology.org/2023.findings-emnlp.838/}{SuperTweetEval: A Challenging, Unified and Heterogeneous Benchmark for Social Media NLP Research}. Findings of EMNLP.
+\bibitem{mteb} Snegirev, A. et al. (2024). \href{https://arxiv.org/abs/2408.12503}{The Russian-focused Embedders' Exploration: ruMTEB Benchmark and Russian Embedding Model Design}. arXiv:2408.12503.
+\bibitem{cosmus} Shynkarov, Y., Solopova, V. and Schmitt, V. (2025). \href{https://aclanthology.org/2025.unlp-1.18/}{Improving Sentiment Analysis for Ukrainian Social Media Code-Switching Data}. UNLP.
+\end{thebibliography}
+\end{document}

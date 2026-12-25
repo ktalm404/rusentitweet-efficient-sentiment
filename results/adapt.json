@@ -1,0 +1,121 @@
+{
+  "checkpoint": "blanchefort/rubert-base-cased-sentiment-rusentiment",
+  "revision": "fbdd54d0b1e4867fc5e862cb9a306dde08429966",
+  "seed": 42,
+  "device": "cpu",
+  "selected_epoch": 5,
+  "history": [
+    {
+      "epoch": 1,
+      "validation_macro_f1": 0.6199613677492148
+    },
+    {
+      "epoch": 2,
+      "validation_macro_f1": 0.6391653872414407
+    },
+    {
+      "epoch": 3,
+      "validation_macro_f1": 0.6529034493812076
+    },
+    {
+      "epoch": 4,
+      "validation_macro_f1": 0.6595112297918966
+    },
+    {
+      "epoch": 5,
+      "validation_macro_f1": 0.6649805020819927
+    }
+  ],
+  "validation": {
+    "accuracy": 0.6869,
+    "macro_f1": 0.665,
+    "weighted_f1": 0.6834
+  },
+  "test": {
+    "accuracy": 0.67,
+    "macro_f1": 0.6478,
+    "weighted_f1": 0.6668
+  },
+  "per_class": {
+    "negative": {
+      "precision": 0.6770538243626062,
+      "recall": 0.7242424242424242,
+      "f1-score": 0.6998535871156661,
+      "support": 660.0
+    },
+    "neutral": {
+      "precision": 0.6816999132697311,
+      "recall": 0.7359550561797753,
+      "f1-score": 0.7077892841062584,
+      "support": 1068.0
+    },
+    "positive": {
+      "precision": 0.6774941995359629,
+      "recall": 0.6045548654244306,
+      "f1-score": 0.6389496717724289,
+      "support": 483.0
+    },
+    "speech": {
+      "precision": 0.6770833333333334,
+      "recall": 0.6565656565656566,
+      "f1-score": 0.6666666666666666,
+      "support": 99.0
+    },
+    "skip": {
+      "precision": 0.5938566552901023,
+      "recall": 0.4715447154471545,
+      "f1-score": 0.525679758308157,
+      "support": 369.0
+    },
+    "accuracy": 0.6700261291526689,
+    "macro avg": {
+      "precision": 0.6614375851583472,
+      "recall": 0.6385725435718882,
+      "f1-score": 0.6477877935938354,
+      "support": 2679.0
+    },
+    "weighted avg": {
+      "precision": 0.6675270942998548,
+      "recall": 0.6700261291526689,
+      "f1-score": 0.6668200243387894,
+      "support": 2679.0
+    }
+  },
+  "confusion": [
+    [
+      478,
+      140,
+      29,
+      1,
+      12
+    ],
+    [
+      137,
+      786,
+      62,
+      4,
+      79
+    ],
+    [
+      36,
+      112,
+      292,
+      19,
+      24
+    ],
+    [
+      0,
+      7,
+      23,
+      65,
+      4
+    ],
+    [
+      55,
+      108,
+      25,
+      7,
+      174
+    ]
+  ]
+}

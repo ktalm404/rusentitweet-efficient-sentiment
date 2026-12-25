@@ -1,0 +1,54 @@
+{
+  "name": "sismetanin/rubert-rusentitweet",
+  "revision": "3d0096723baa6adbe1052ce4277bcc6982dfdddd",
+  "test": {
+    "accuracy": 0.6689,
+    "macro_f1": 0.6594,
+    "weighted_f1": 0.6675
+  },
+  "per_class": {
+    "negative": {
+      "precision": 0.6819571865443425,
+      "recall": 0.6757575757575758,
+      "f1-score": 0.6788432267884322,
+      "support": 660.0
+    },
+    "neutral": {
+      "precision": 0.7078449053201082,
+      "recall": 0.7350187265917603,
+      "f1-score": 0.7211759301791456,
+      "support": 1068.0
+    },
+    "positive": {
+      "precision": 0.5965909090909091,
+      "recall": 0.6521739130434783,
+      "f1-score": 0.6231454005934718,
+      "support": 483.0
+    },
+    "skip": {
+      "precision": 0.5830618892508144,
+      "recall": 0.48509485094850946,
+      "f1-score": 0.5295857988165681,
+      "support": 369.0
+    },
+    "speech": {
+      "precision": 0.8271604938271605,
+      "recall": 0.6767676767676768,
+      "f1-score": 0.7444444444444445,
+      "support": 99.0
+    },
+    "accuracy": 0.6689063083240014,
+    "macro avg": {
+      "precision": 0.6793230768066669,
+      "recall": 0.6449625486218002,
+      "f1-score": 0.6594389601644124,
+      "support": 2679.0
+    },
+    "weighted avg": {
+      "precision": 0.6686309209087309,
+      "recall": 0.6689063083240014,
+      "f1-score": 0.6675434159617967,
+      "support": 2679.0
+    }
+  }
+}

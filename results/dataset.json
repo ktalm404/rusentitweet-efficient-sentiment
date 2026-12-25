@@ -1,0 +1,91 @@
+{
+  "examples_fit": {
+    "negative": "Удаляю твитор если продолжу психовать",
+    "neutral": "вспомнила что завтра курьер",
+    "positive": "Люблю их обоих",
+    "speech": "всем привет",
+    "skip": "ВАРАЭ ВАРАЭЭ"
+  },
+  "splits": {
+    "fit": {
+      "rows": 8570,
+      "labels": {
+        "neutral": 3418,
+        "negative": 2110,
+        "positive": 1545,
+        "skip": 1179,
+        "speech": 318
+      },
+      "length": {
+        "whitespace_tokens": {
+          "mean": 8.49,
+          "median": 7.0,
+          "p95": 19.0,
+          "min": 1.0,
+          "max": 28.0
+        },
+        "characters": {
+          "mean": 59.53,
+          "median": 52.0,
+          "p95": 124.0,
+          "min": 2.0,
+          "max": 146.0
+        }
+      }
+    },
+    "validation": {
+      "rows": 2143,
+      "labels": {
+        "neutral": 855,
+        "negative": 528,
+        "positive": 386,
+        "skip": 295,
+        "speech": 79
+      },
+      "length": {
+        "whitespace_tokens": {
+          "mean": 8.43,
+          "median": 7.0,
+          "p95": 19.0,
+          "min": 1.0,
+          "max": 28.0
+        },
+        "characters": {
+          "mean": 58.89,
+          "median": 52.0,
+          "p95": 124.0,
+          "min": 3.0,
+          "max": 143.0
+        }
+      }
+    },
+    "test": {
+      "rows": 2679,
+      "labels": {
+        "neutral": 1068,
+        "negative": 660,
+        "positive": 483,
+        "skip": 369,
+        "speech": 99
+      },
+      "length": {
+        "whitespace_tokens": {
+          "mean": 8.43,
+          "median": 7.0,
+          "p95": 19.0,
+          "min": 1.0,
+          "max": 29.0
+        },
+        "characters": {
+          "mean": 59.22,
+          "median": 53.0,
+          "p95": 122.0,
+          "min": 1.0,
+          "max": 142.0
+        }
+      }
+    }
+  },
+  "text_overlap_fit_test": 0,
+  "id_overlap_train_test": 0
+}

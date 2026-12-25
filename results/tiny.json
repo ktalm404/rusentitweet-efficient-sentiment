@@ -1,0 +1,121 @@
+{
+  "checkpoint": "cointegrated/rubert-tiny2",
+  "revision": "e8ed3b0c8bbf4fb6984c3de043bf7d2f4e5969ae",
+  "seed": 42,
+  "device": "cpu",
+  "history": [
+    {
+      "epoch": 1,
+      "validation_macro_f1": 0.5887577327912814
+    },
+    {
+      "epoch": 2,
+      "validation_macro_f1": 0.6022685059778092
+    },
+    {
+      "epoch": 3,
+      "validation_macro_f1": 0.6068669658881533
+    },
+    {
+      "epoch": 4,
+      "validation_macro_f1": 0.6177891433116173
+    },
+    {
+      "epoch": 5,
+      "validation_macro_f1": 0.618792870017141
+    }
+  ],
+  "selected_epoch": 5,
+  "validation": {
+    "accuracy": 0.6272,
+    "macro_f1": 0.6188,
+    "weighted_f1": 0.624
+  },
+  "test": {
+    "accuracy": 0.6278,
+    "macro_f1": 0.6173,
+    "weighted_f1": 0.6249
+  },
+  "per_class": {
+    "negative": {
+      "precision": 0.5916083916083916,
+      "recall": 0.6409090909090909,
+      "f1-score": 0.6152727272727273,
+      "support": 660.0
+    },
+    "neutral": {
+      "precision": 0.6779661016949152,
+      "recall": 0.7116104868913857,
+      "f1-score": 0.6943809958885335,
+      "support": 1068.0
+    },
+    "positive": {
+      "precision": 0.5546719681908548,
+      "recall": 0.577639751552795,
+      "f1-score": 0.565922920892495,
+      "support": 483.0
+    },
+    "speech": {
+      "precision": 0.7764705882352941,
+      "recall": 0.6666666666666666,
+      "f1-score": 0.717391304347826,
+      "support": 99.0
+    },
+    "skip": {
+      "precision": 0.6039215686274509,
+      "recall": 0.4173441734417344,
+      "f1-score": 0.4935897435897436,
+      "support": 369.0
+    },
+    "accuracy": 0.627846211272863,
+    "macro avg": {
+      "precision": 0.6409277236713813,
+      "recall": 0.6028340338923345,
+      "f1-score": 0.6173115383982651,
+      "support": 2679.0
+    },
+    "weighted avg": {
+      "precision": 0.6279035247356156,
+      "recall": 0.627846211272863,
+      "f1-score": 0.6249257293449344,
+      "support": 2679.0
+    }
+  },
+  "confusion": [
+    [
+      423,
+      157,
+      65,
+      2,
+      13
+    ],
+    [
+      162,
+      760,
+      87,
+      3,
+      56
+    ],
+    [
+      63,
+      101,
+      279,
+      13,
+      27
+    ],
+    [
+      3,
+      4,
+      21,
+      66,
+      5
+    ],
+    [
+      64,
+      99,
+      51,
+      1,
+      154
+    ]
+  ]
+}
